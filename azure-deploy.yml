@@ -1,0 +1,111 @@
+# Azure App Service Deployment Configuration
+# This file defines the deployment configuration for Azure App Service
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rag-webapp
+  labels:
+    app: rag-webapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rag-webapp
+  template:
+    metadata:
+      labels:
+        app: rag-webapp
+    spec:
+      containers:
+      - name: rag-webapp
+        image: ${CONTAINER_REGISTRY}/rag-webapp:latest
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        env:
+        # Azure Search Configuration
+        - name: AZURE_SEARCH_ENDPOINT
+          value: "https://prashant-ai-search.search.windows.net"
+        - name: AZURE_SEARCH_KEY
+          valueFrom:
+            secretKeyRef:
+              name: azure-secrets
+              key: search-key
+        - name: AZURE_SEARCH_INDEX_NAME
+          value: "documents-index"
+        
+        # Azure OpenAI Configuration
+        - name: AZURE_OPENAI_ENDPOINT
+          value: "https://prashant-llm.openai.azure.com/"
+        - name: AZURE_OPENAI_KEY
+          valueFrom:
+            secretKeyRef:
+              name: azure-secrets
+              key: openai-key
+        - name: AZURE_OPENAI_EMBEDDING_DEPLOYMENT
+          value: "text-embedding-ada-002"
+        - name: AZURE_OPENAI_API_VERSION
+          value: "2024-02-01"
+        
+        # Azure Storage Configuration
+        - name: AZURE_STORAGE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: azure-secrets
+              key: storage-connection-string
+        - name: AZURE_STORAGE_CONTAINER
+          value: "documents"
+        
+        # Groq Configuration
+        - name: GROQ_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: azure-secrets
+              key: groq-api-key
+        - name: GROQ_MODEL
+          value: "mixtral-8x7b-32768"
+        
+        # Application Configuration
+        - name: PORT
+          value: "8000"
+        
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 20
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-webapp-service
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app: rag-webapp

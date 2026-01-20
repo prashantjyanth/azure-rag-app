@@ -1,0 +1,90 @@
+# Azure DevOps Pipeline for CI/CD
+# This pipeline builds the Docker image and deploys to Azure App Service
+
+trigger:
+  branches:
+    include:
+    - main
+    - develop
+
+variables:
+  # Azure Configuration
+  azureSubscription: 'Azure-Service-Connection'
+  resourceGroupName: 'prashantrg'
+  appServiceName: 'prashant-app'
+  containerRegistry: 'prashantregistry.azurecr.io'
+  imageName: 'rag-webapp'
+  
+  # Build Configuration
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  tag: '$(Build.BuildId)'
+
+stages:
+- stage: Build
+  displayName: 'Build Docker Image'
+  jobs:
+  - job: BuildJob
+    displayName: 'Build and Push Docker Image'
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - task: Docker@2
+      displayName: 'Build Docker Image'
+      inputs:
+        command: build
+        repository: $(imageName)
+        dockerfile: $(dockerfilePath)
+        tags: |
+          $(tag)
+          latest
+    
+    - task: Docker@2
+      displayName: 'Push to Container Registry'
+      inputs:
+        command: push
+        repository: $(imageName)
+        containerRegistry: $(containerRegistry)
+        tags: |
+          $(tag)
+          latest
+
+- stage: Deploy
+  displayName: 'Deploy to Azure App Service'
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - deployment: DeployJob
+    displayName: 'Deploy to App Service'
+    environment: 'production'
+    pool:
+      vmImage: 'ubuntu-latest'
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebAppContainer@1
+            displayName: 'Deploy Container to App Service'
+            inputs:
+              azureSubscription: $(azureSubscription)
+              appName: $(appServiceName)
+              containers: $(containerRegistry)/$(imageName):$(tag)
+              
+          - task: AzureAppServiceSettings@1
+            displayName: 'Configure App Settings'
+            inputs:
+              azureSubscription: $(azureSubscription)
+              appName: $(appServiceName)
+              resourceGroupName: $(resourceGroupName)
+              appSettings: |
+                [
+                  {
+                    "name": "WEBSITES_PORT",
+                    "value": "8000",
+                    "slotSetting": false
+                  },
+                  {
+                    "name": "DOCKER_ENABLE_CI",
+                    "value": "true",
+                    "slotSetting": false
+                  }
+                ]

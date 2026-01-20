@@ -1,0 +1,66 @@
+# Sample Test Document for RAG System
+
+## Introduction to Artificial Intelligence
+
+Artificial Intelligence (AI) is revolutionizing the way we interact with technology. From virtual assistants to autonomous vehicles, AI is becoming an integral part of our daily lives.
+
+## What is Machine Learning?
+
+Machine Learning is a subset of AI that enables systems to learn and improve from experience without being explicitly programmed. It focuses on the development of computer programs that can access data and use it to learn for themselves.
+
+### Types of Machine Learning
+
+1. **Supervised Learning**: The algorithm learns from labeled training data
+2. **Unsupervised Learning**: The algorithm finds patterns in unlabeled data
+3. **Reinforcement Learning**: The algorithm learns through trial and error
+
+## Natural Language Processing
+
+Natural Language Processing (NLP) is a branch of AI that helps computers understand, interpret, and manipulate human language. NLP draws from many disciplines, including computer science and computational linguistics.
+
+### Applications of NLP
+
+- Sentiment Analysis
+- Machine Translation
+- Chatbots and Virtual Assistants
+- Text Summarization
+- Named Entity Recognition
+
+## Deep Learning
+
+Deep Learning is a subset of machine learning that uses neural networks with multiple layers. These neural networks attempt to simulate the behavior of the human brain, allowing it to "learn" from large amounts of data.
+
+### Popular Deep Learning Frameworks
+
+- TensorFlow
+- PyTorch
+- Keras
+- JAX
+
+## Retrieval-Augmented Generation (RAG)
+
+RAG is an AI framework that combines the power of large language models with external knowledge retrieval. This approach allows AI systems to access and utilize specific information from a knowledge base, making responses more accurate and contextual.
+
+### Benefits of RAG
+
+1. **Improved Accuracy**: Access to specific, up-to-date information
+2. **Reduced Hallucinations**: Grounded in actual data
+3. **Transparency**: Can cite sources for answers
+4. **Cost-Effective**: No need to retrain models with new information
+
+## Azure AI Services
+
+Microsoft Azure provides a comprehensive suite of AI services that enable developers to build intelligent applications:
+
+- **Azure OpenAI Service**: Access to powerful language models
+- **Azure Cognitive Search**: AI-powered search capabilities
+- **Azure Machine Learning**: End-to-end machine learning platform
+- **Azure Bot Service**: Build conversational AI experiences
+
+## Conclusion
+
+The field of AI is rapidly evolving, with new breakthroughs happening regularly. Technologies like RAG are making AI systems more reliable and useful for real-world applications. As we continue to advance, the integration of AI into various sectors will only deepen, transforming industries and improving lives.
+
+---
+
+*This document is a sample for testing the RAG web application. Feel free to upload your own documents to test the system!*
